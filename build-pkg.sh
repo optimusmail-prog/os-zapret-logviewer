@@ -40,4 +40,4 @@ pkg create -r "$STAGE_DIR" -m "$STAGE_DIR" -p "${STAGE_DIR}/plist" -o "$OUT_DIR"
 echo "5. Очистка временных файлов..."
 rm -rf "$STAGE_DIR"
 
-echo "Готово! Пакет собран: ${OUT_DIR}/${PKG_NAME}-${PKG_VERSION}.pkg"
+echo "Готово! Пакет собран: ${PKG_NAME}-${PKG_VERSION}.pkg"
