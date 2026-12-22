@@ -39,7 +39,7 @@ pkg add -f /tmp/os-zapret-logviewer-0.1.pkg
 Если вы хотите собрать пакет самостоятельно из актуальной ветки `main`:
 
 ```sh
-fetch -o /tmp/zapretlogviewer.zip https://github.com
+fetch -o /tmp/zapretlogviewer.zip https://github.com/optimusmail-prog/os-zapret-logviewer/archive/refs/heads/main.zip
 unzip -o /tmp/zapretlogviewer.zip -d /tmp/
 cd /tmp/os-zapret-logviewer-main
 chmod +x build-pkg.sh
