@@ -1,0 +1,10 @@
+xml
+<acl>
+    <page-services-zapretlogviewer>
+        <name>Services: Zapret Logs</name>
+        <patterns>
+            <pattern>ui/zapretlogviewer/*</pattern>
+            <pattern>api/zapretlogviewer/*</pattern>
+        </patterns>
+    </page-services-zapretlogviewer>
+</acl>
