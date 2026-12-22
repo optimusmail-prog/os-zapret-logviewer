@@ -12,7 +12,7 @@ class LogController extends ApiControllerBase
         $safeFilter = empty(trim($filter)) ? '.' : $filter;
 
         // Разрешаем только конкретные значения строк
-        $allowedLines =;
+        $allowedLines = { 25, 50, 100, 500, 10000 };
         $lines = (int)$this->request->getPost('lines', 'int', 100);
         if (!in_array($lines, $allowedLines, true)) {
             $lines = 100;
