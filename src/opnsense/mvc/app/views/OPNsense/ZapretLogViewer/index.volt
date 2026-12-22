@@ -21,11 +21,10 @@
                             <span id="selectedLines">100</span> <span class="caret"></span>
                         </button>
                         <ul class="dropdown-menu">
-                            <li><a href="#" class="line-option" data-lines="20">25</a></li>
+                            <li><a href="#" class="line-option" data-lines="25">25</a></li>
                             <li><a href="#" class="line-option" data-lines="50">50</a></li>
                             <li class="active"><a href="#" class="line-option" data-lines="100">100</a></li>
                             <li><a href="#" class="line-option" data-lines="500">500</a></li>
-                            <li><a href="#" class="line-option" data-lines="10000">10000</a></li>
                         </ul>
                     </div>
                 </div>
