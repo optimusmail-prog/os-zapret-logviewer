@@ -11,7 +11,7 @@ class LogController extends ApiControllerBase
         $filter = $this->request->getPost('filter', 'string', '');
         $safeFilter = empty(trim($filter)) ? '.' : $filter;
 
-        $allowedLines = array(25, 50, 100, 500);
+        $allowedLines = array(20, 50, 100, 500);
         $lines = (int)$this->request->getPost('lines', 'int', 100);
         if (!in_array($lines, $allowedLines, true)) {
             $lines = 100;
