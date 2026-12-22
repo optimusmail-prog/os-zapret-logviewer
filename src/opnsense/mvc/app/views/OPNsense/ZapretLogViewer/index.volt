@@ -1,9 +1,32 @@
+<style>
+    .log-pos { color: #4ec9b0; font-weight: bold; }
+    .log-neg { color: #f48771; }
+    .log-host { color: #9cdcfe; text-decoration: underline; }
+    .log-desync { color: #dcdcaa; font-weight: bold; }
+    .log-ip { color: #b5cea8; }
+    .preset-bar { margin-bottom: 12px; }
+    .preset-bar .btn { margin-right: 5px; margin-bottom: 5px; }
+</style>
+
 <div class="content-box">
     <div class="content-box-main" style="padding: 20px;">
+        <!-- Панель быстрых пресетов -->
+        <div class="row preset-bar">
+            <div class="col-md-12">
+                <span style="margin-right: 8px; font-weight: bold; color: #666;">Быстрые фильтры:</span>
+                <button type="button" class="btn btn-xs btn-default preset-btn" data-filter="">Все записи</button>
+                <button type="button" class="btn btn-xs btn-info preset-btn" data-filter="youtube|googlevideo|ytimg|ggpht">YouTube / Google</button>
+                <button type="button" class="btn btn-xs btn-success preset-btn" data-filter="positive|matches">Hostlist: Positive</button>
+                <button type="button" class="btn btn-xs btn-warning preset-btn" data-filter="dpi desync">DPI Desync</button>
+                <button type="button" class="btn btn-xs btn-danger preset-btn" data-filter="error|warn|fail|invalid">Ошибки / Warn</button>
+            </div>
+        </div>
+
+        <!-- Основная панель поиска и настроек -->
         <div class="row" style="margin-bottom: 15px;">
             <div class="col-md-6">
                 <div class="input-group">
-                    <input type="text" id="filterInput" class="form-control" placeholder="Фильтр grep (например: youtube|googlevideo|error)...">
+                    <input type="text" id="filterInput" class="form-control" placeholder="Фильтр grep (например: youtube|googlevideo|positive)...">
                     <span class="input-group-btn">
                         <button class="btn btn-primary" id="btnSearch" type="button">
                             <i class="fa fa-search"></i> Фильтровать / Обновить
@@ -11,9 +34,9 @@
                     </span>
                 </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-6" style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px;">
                 <div class="btn-group" role="group">
-                    <button type="button" class="btn btn-default" id="btnRefreshIcon" title="Обновить">
+                    <button type="button" class="btn btn-default" id="btnRefreshIcon" title="Обновить сейчас">
                         <i class="fa fa-refresh"></i>
                     </button>
                     <div class="btn-group" role="group">
@@ -21,20 +44,27 @@
                             <span id="selectedLines">100</span> <span class="caret"></span>
                         </button>
                         <ul class="dropdown-menu">
-                            <li><a href="#" class="line-option" data-lines="25">25</a></li>
+                            <li><a href="#" class="line-option" data-lines="20">20</a></li>
                             <li><a href="#" class="line-option" data-lines="50">50</a></li>
                             <li class="active"><a href="#" class="line-option" data-lines="100">100</a></li>
                             <li><a href="#" class="line-option" data-lines="500">500</a></li>
                         </ul>
                     </div>
                 </div>
-                <button class="btn btn-default" id="btnClear" type="button" style="margin-left: 10px;">Сбросить фильтр</button>
+
+                <button class="btn btn-default" id="btnClear" type="button">Сбросить</button>
+
+                <label style="margin: 0 0 0 8px; cursor: pointer; font-weight: normal; user-select: none;">
+                    <input type="checkbox" id="autoRefreshCheck" style="vertical-align: middle; margin-top: -2px;">
+                    Автообновление (3 сек)
+                </label>
             </div>
         </div>
 
+        <!-- Окно вывода лога -->
         <div class="row">
             <div class="col-md-12">
-                <pre id="logOutput" style="height: 600px; overflow-y: scroll; background-color: #1e1e1e; color: #d4d4d4; font-family: monospace; font-size: 12px; padding: 15px;">Загрузка логов...</pre>
+                <pre id="logOutput" style="height: 620px; overflow-y: scroll; background-color: #1e1e1e; color: #d4d4d4; font-family: Consolas, Monaco, monospace; font-size: 12px; line-height: 1.45; padding: 15px; border-radius: 4px;">Загрузка логов...</pre>
             </div>
         </div>
     </div>
@@ -43,48 +73,102 @@
 <script>
 $(document).ready(function() {
     let currentLines = 100;
+    let autoRefreshTimer = null;
+    let isLoading = false;
 
-    function loadLogs() {
+    // Безопасное экранирование HTML + подсветка синтаксиса Zapret
+    function highlightLog(rawText) {
+        let escaped = rawText
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+
+        // Подсветка ключевых слов
+        escaped = escaped
+            .replace(/\b(positive|matches|reinject modified)\b/gi, '<span class="log-pos">$1</span>')
+            .replace(/\b(negative|error|fail|failed|invalid)\b/gi, '<span class="log-neg">$1</span>')
+            .replace(/\b(dpi desync|desync profile \d+)\b/gi, '<span class="log-desync">$1</span>')
+            .replace(/(for\s+)([a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g, '$1<span class="log-host">$2</span>')
+            .replace(/\b(\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?)\b/g, '<span class="log-ip">$1</span>');
+
+        return escaped;
+    }
+
+    function loadLogs(isAuto = false) {
+        if (isLoading) return;
+        isLoading = true;
+
         let filterVal = $('#filterInput').val();
-        $('#btnSearch i').removeClass('fa-search').addClass('fa-spinner fa-spin');
+        if (!isAuto) {
+            $('#btnSearch i').removeClass('fa-search').addClass('fa-spinner fa-spin');
+        }
         $('#btnRefreshIcon i').addClass('fa-spin');
 
         ajaxCall('/api/zapretlogviewer/log/search', { filter: filterVal, lines: currentLines }, function(data, status) {
+            isLoading = false;
             $('#btnSearch i').removeClass('fa-spinner fa-spin').addClass('fa-search');
             $('#btnRefreshIcon i').removeClass('fa-spin');
+
             let logBox = $('#logOutput');
-            if (data && data.log) {
-                logBox.text(data.log);
+            // Проверяем, находился ли пользователь в самом низу лога перед обновлением
+            let isAtBottom = (logBox[0].scrollHeight - logBox.scrollTop() - logBox.outerHeight()) < 50;
+
+            if (data && data.log && data.log.trim() !== '') {
+                logBox.html(highlightLog(data.log));
             } else {
                 logBox.text('Совпадений не найдено или лог пуст.');
             }
-            logBox.scrollTop(logBox[0].scrollHeight);
+
+            // Прокручиваем вниз при ручном обновлении или если скролл уже был внизу
+            if (!isAuto || isAtBottom) {
+                logBox.scrollTop(logBox[0].scrollHeight);
+            }
         });
     }
 
-    // Выбор количества строк из выпадающего меню
+    // Быстрые пресеты
+    $('.preset-btn').click(function() {
+        let preset = $(this).data('filter');
+        $('#filterInput').val(preset);
+        loadLogs(false);
+    });
+
+    // Выбор количества строк
     $('.line-option').click(function(e) {
         e.preventDefault();
         currentLines = parseInt($(this).data('lines'), 10);
         $('#selectedLines').text(currentLines);
         $('.line-option').parent().removeClass('active');
         $(this).parent().addClass('active');
-        loadLogs();
+        loadLogs(false);
     });
 
-    // Загрузка при открытии страницы
-    loadLogs();
+    // Управление автообновлением
+    $('#autoRefreshCheck').change(function() {
+        if ($(this).is(':checked')) {
+            loadLogs(false);
+            autoRefreshTimer = setInterval(function() {
+                loadLogs(true);
+            }, 3000);
+        } else {
+            clearInterval(autoRefreshTimer);
+            autoRefreshTimer = null;
+        }
+    });
 
-    // Поиск и обновление
-    $('#btnSearch, #btnRefreshIcon').click(loadLogs);
+    // Первая загрузка
+    loadLogs(false);
+
+    // Кнопки поиска и обновления
+    $('#btnSearch, #btnRefreshIcon').click(function() { loadLogs(false); });
     $('#filterInput').keypress(function(e) {
-        if (e.which == 13) loadLogs();
+        if (e.which == 13) loadLogs(false);
     });
 
-    // Сброс фильтра
+    // Сброс
     $('#btnClear').click(function() {
         $('#filterInput').val('');
-        loadLogs();
+        loadLogs(false);
     });
 });
 </script>
