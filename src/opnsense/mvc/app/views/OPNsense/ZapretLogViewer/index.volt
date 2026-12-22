@@ -30,7 +30,7 @@ $(document).ready(function() {
         let filterVal = $('#filterInput').val();
         $('#btnSearch i').removeClass('fa-search').addClass('fa-spinner fa-spin');
 
-        ajaxCall('/api/zapretlog/log/search', { filter: filterVal }, function(data, status) {
+        ajaxCall('/api/zapretlogviewer/log/search', { filter: filterVal }, function(data, status) {
             $('#btnSearch i').removeClass('fa-spinner fa-spin').addClass('fa-search');
             let logBox = $('#logOutput');
             if (data && data.log) {
