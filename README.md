@@ -1,8 +1,8 @@
 # os-zapret-logviewer
 
-![Release](https://shields.io)
-![Platform](https://shields.io)
-![License](https://shields.io)
+![Release](https:// img.shields.io /badge/release-v0.1-orange?style=flat-square)
+![Platform](https:// img.shields.io /badge/platform-OPNsense-brightgreen?style=flat-square)
+![License](https:// img.shields.io /badge/license-BSD--2--Clause-brightgreen?style=flat-square)
 
 Нативный плагин для веб-интерфейса **OPNsense**, позволяющий удобно просматривать, фильтровать и анализировать отладочные логи **Zapret (`dvtws2`)** прямо из браузера без необходимости подключаться к роутеру по SSH.
 
