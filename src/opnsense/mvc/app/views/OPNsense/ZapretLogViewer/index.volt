@@ -24,17 +24,17 @@
 
         <!-- Основная панель поиска и настроек -->
         <div class="row" style="margin-bottom: 15px;">
-            <div class="col-md-6">
+            <div class="col-md-5">
                 <div class="input-group">
                     <input type="text" id="filterInput" class="form-control" placeholder="Фильтр grep (например: youtube|googlevideo|positive)...">
                     <span class="input-group-btn">
                         <button class="btn btn-primary" id="btnSearch" type="button">
-                            <i class="fa fa-search"></i> Фильтровать / Обновить
+                            <i class="fa fa-search"></i> Фильтр
                         </button>
                     </span>
                 </div>
             </div>
-            <div class="col-md-6" style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div class="col-md-7" style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
                 <div class="btn-group" role="group">
                     <button type="button" class="btn btn-default" id="btnRefreshIcon" title="Обновить сейчас">
                         <i class="fa fa-refresh"></i>
@@ -52,11 +52,15 @@
                     </div>
                 </div>
 
+                <button class="btn btn-default" id="btnCopy" type="button" title="Скопировать вывод в буфер обмена">
+                    <i class="fa fa-copy"></i> Копировать
+                </button>
+
                 <button class="btn btn-default" id="btnClear" type="button">Сбросить</button>
 
-                <label style="margin: 0 0 0 8px; cursor: pointer; font-weight: normal; user-select: none;">
+                <label style="margin: 0 0 0 5px; cursor: pointer; font-weight: normal; user-select: none;">
                     <input type="checkbox" id="autoRefreshCheck" style="vertical-align: middle; margin-top: -2px;">
-                    Автообновление (3 сек)
+                    Авто (3с)
                 </label>
             </div>
         </div>
@@ -76,14 +80,12 @@ $(document).ready(function() {
     let autoRefreshTimer = null;
     let isLoading = false;
 
-    // Безопасное экранирование HTML + подсветка синтаксиса Zapret
     function highlightLog(rawText) {
         let escaped = rawText
             .replace(/&/g, "&amp;")
             .replace(/</g, "&lt;")
             .replace(/>/g, "&gt;");
 
-        // Подсветка ключевых слов
         escaped = escaped
             .replace(/\b(positive|matches|reinject modified)\b/gi, '<span class="log-pos">$1</span>')
             .replace(/\b(negative|error|fail|failed|invalid)\b/gi, '<span class="log-neg">$1</span>')
@@ -110,7 +112,6 @@ $(document).ready(function() {
             $('#btnRefreshIcon i').removeClass('fa-spin');
 
             let logBox = $('#logOutput');
-            // Проверяем, находился ли пользователь в самом низу лога перед обновлением
             let isAtBottom = (logBox[0].scrollHeight - logBox.scrollTop() - logBox.outerHeight()) < 50;
 
             if (data && data.log && data.log.trim() !== '') {
@@ -119,21 +120,43 @@ $(document).ready(function() {
                 logBox.text('Совпадений не найдено или лог пуст.');
             }
 
-            // Прокручиваем вниз при ручном обновлении или если скролл уже был внизу
             if (!isAuto || isAtBottom) {
                 logBox.scrollTop(logBox[0].scrollHeight);
             }
         });
     }
 
-    // Быстрые пресеты
+    // Копирование в буфер обмена (работает и по HTTPS, и по HTTP)
+    $('#btnCopy').click(function() {
+        let textToCopy = $('#logOutput').text();
+        let btn = $(this);
+
+        function showCopied() {
+            btn.removeClass('btn-default').addClass('btn-success')
+               .html('<i class="fa fa-check"></i> Скопировано');
+            setTimeout(function() {
+                btn.removeClass('btn-success').addClass('btn-default')
+                   .html('<i class="fa fa-copy"></i> Копировать');
+            }, 2000);
+        }
+
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(textToCopy).then(showCopied);
+        } else {
+            let tempArea = $('<textarea>');
+            $('body').append(tempArea);
+            tempArea.val(textToCopy).select();
+            document.execCommand('copy');
+            tempArea.remove();
+            showCopied();
+        }
+    });
+
     $('.preset-btn').click(function() {
-        let preset = $(this).data('filter');
-        $('#filterInput').val(preset);
+        $('#filterInput').val($(this).data('filter'));
         loadLogs(false);
     });
 
-    // Выбор количества строк
     $('.line-option').click(function(e) {
         e.preventDefault();
         currentLines = parseInt($(this).data('lines'), 10);
@@ -143,29 +166,23 @@ $(document).ready(function() {
         loadLogs(false);
     });
 
-    // Управление автообновлением
     $('#autoRefreshCheck').change(function() {
         if ($(this).is(':checked')) {
             loadLogs(false);
-            autoRefreshTimer = setInterval(function() {
-                loadLogs(true);
-            }, 3000);
+            autoRefreshTimer = setInterval(function() { loadLogs(true); }, 3000);
         } else {
             clearInterval(autoRefreshTimer);
             autoRefreshTimer = null;
         }
     });
 
-    // Первая загрузка
     loadLogs(false);
 
-    // Кнопки поиска и обновления
     $('#btnSearch, #btnRefreshIcon').click(function() { loadLogs(false); });
     $('#filterInput').keypress(function(e) {
         if (e.which == 13) loadLogs(false);
     });
 
-    // Сброс
     $('#btnClear').click(function() {
         $('#filterInput').val('');
         loadLogs(false);
