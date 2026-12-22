@@ -1,5 +1,5 @@
 <menu>
     <Services>
-        <ZapretLogViewer VisibleName="Zapret Logs" cssClass="fa fa-file-text-o" url="/ui/zapretlogviewer/index" />
+        <ZapretLogViewer VisibleName="Zapret Log Viewer" cssClass="fa fa-file-text-o" url="/ui/zapretlogviewer/index" />
     </Services>
 </menu>
