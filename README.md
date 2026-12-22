@@ -24,10 +24,10 @@
 ## Установка готового пакета (`.pkg`)
 
 1. Подключитесь к роутеру OPNsense по SSH.
-2. Скачайте актуальный пакет из раздела [Releases](https://github.com) и установите его:
+2. Скачайте актуальный пакет из раздела [Releases](https:// github.com /optimusmail-prog/os-zapret-logviewer/releases/download/v0.1/os-zapret-logviewer-0.1.pkg) и установите его:
 
 ```sh
-fetch -o /tmp/os-zapret-logviewer-0.1.pkg https://github.com
+fetch -o /tmp/os-zapret-logviewer-0.1.pkg https:// github.com /optimusmail-prog/os-zapret-logviewer/releases/download/v0.1/os-zapret-logviewer-0.1.pkg
 pkg add -f /tmp/os-zapret-logviewer-0.1.pkg
 ```
 
