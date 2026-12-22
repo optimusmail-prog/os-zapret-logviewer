@@ -10,33 +10,30 @@
 
 <div class="content-box">
     <div class="content-box-main" style="padding: 20px;">
-        <!-- Панель быстрых пресетов -->
         <div class="row preset-bar">
             <div class="col-md-12">
-                <span style="margin-right: 8px; font-weight: bold; color: #666;">Быстрые фильтры:</span>
-                <button type="button" class="btn btn-xs btn-default preset-btn" data-filter="">Все записи</button>
+                <span style="margin-right: 8px; font-weight: bold; color: #666;">Quick filters:</span>
+                <button type="button" class="btn btn-xs btn-default preset-btn" data-filter="">All records</button>
                 <button type="button" class="btn btn-xs btn-info preset-btn" data-filter="youtube|googlevideo|ytimg|ggpht">YouTube / Google</button>
                 <button type="button" class="btn btn-xs btn-success preset-btn" data-filter="positive|matches">Hostlist: Positive</button>
                 <button type="button" class="btn btn-xs btn-warning preset-btn" data-filter="dpi desync">DPI Desync</button>
-                <button type="button" class="btn btn-xs btn-danger preset-btn" data-filter="error|warn|fail|invalid">Ошибки / Warn</button>
+                <button type="button" class="btn btn-xs btn-danger preset-btn" data-filter="error|warn|fail|invalid">Error/Warn</button>
             </div>
         </div>
-
-        <!-- Основная панель поиска и настроек -->
         <div class="row" style="margin-bottom: 15px;">
             <div class="col-md-5">
                 <div class="input-group">
-                    <input type="text" id="filterInput" class="form-control" placeholder="Фильтр grep (например: youtube|googlevideo|positive)...">
+                    <input type="text" id="filterInput" class="form-control" placeholder="Filter grep (example: youtube|googlevideo|positive)...">
                     <span class="input-group-btn">
                         <button class="btn btn-primary" id="btnSearch" type="button">
-                            <i class="fa fa-search"></i> Фильтр
+                            <i class="fa fa-search"></i> Apply
                         </button>
                     </span>
                 </div>
             </div>
             <div class="col-md-7" style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
                 <div class="btn-group" role="group">
-                    <button type="button" class="btn btn-default" id="btnRefreshIcon" title="Обновить сейчас">
+                    <button type="button" class="btn btn-default" id="btnRefreshIcon" title="Refresh">
                         <i class="fa fa-refresh"></i>
                     </button>
                     <div class="btn-group" role="group">
@@ -51,21 +48,16 @@
                         </ul>
                     </div>
                 </div>
-
-                <button class="btn btn-default" id="btnCopy" type="button" title="Скопировать вывод в буфер обмена">
-                    <i class="fa fa-copy"></i> Копировать
+                <button class="btn btn-default" id="btnCopy" type="button" title="Copy to clipboard">
+                    <i class="fa fa-copy"></i> Copy
                 </button>
-
-                <button class="btn btn-default" id="btnClear" type="button">Сбросить</button>
-
+                <button class="btn btn-default" id="btnClear" type="button">Clear</button>
                 <label style="margin: 0 0 0 5px; cursor: pointer; font-weight: normal; user-select: none;">
                     <input type="checkbox" id="autoRefreshCheck" style="vertical-align: middle; margin-top: -2px;">
-                    Авто (3с)
+                    Auto (3s)
                 </label>
             </div>
         </div>
-
-        <!-- Окно вывода лога -->
         <div class="row">
             <div class="col-md-12">
                 <pre id="logOutput" style="height: 620px; overflow-y: scroll; background-color: #1e1e1e; color: #d4d4d4; font-family: Consolas, Monaco, monospace; font-size: 12px; line-height: 1.45; padding: 15px; border-radius: 4px;">Загрузка логов...</pre>
@@ -95,7 +87,6 @@ $(document).ready(function() {
 
         return escaped;
     }
-
     function loadLogs(isAuto = false) {
         if (isLoading) return;
         isLoading = true;
@@ -125,8 +116,6 @@ $(document).ready(function() {
             }
         });
     }
-
-    // Копирование в буфер обмена (работает и по HTTPS, и по HTTP)
     $('#btnCopy').click(function() {
         let textToCopy = $('#logOutput').text();
         let btn = $(this);
@@ -139,7 +128,6 @@ $(document).ready(function() {
                    .html('<i class="fa fa-copy"></i> Копировать');
             }, 2000);
         }
-
         if (navigator.clipboard && window.isSecureContext) {
             navigator.clipboard.writeText(textToCopy).then(showCopied);
         } else {
@@ -151,12 +139,10 @@ $(document).ready(function() {
             showCopied();
         }
     });
-
     $('.preset-btn').click(function() {
         $('#filterInput').val($(this).data('filter'));
         loadLogs(false);
     });
-
     $('.line-option').click(function(e) {
         e.preventDefault();
         currentLines = parseInt($(this).data('lines'), 10);
@@ -165,7 +151,6 @@ $(document).ready(function() {
         $(this).parent().addClass('active');
         loadLogs(false);
     });
-
     $('#autoRefreshCheck').change(function() {
         if ($(this).is(':checked')) {
             loadLogs(false);
@@ -175,14 +160,11 @@ $(document).ready(function() {
             autoRefreshTimer = null;
         }
     });
-
     loadLogs(false);
-
     $('#btnSearch, #btnRefreshIcon').click(function() { loadLogs(false); });
     $('#filterInput').keypress(function(e) {
         if (e.which == 13) loadLogs(false);
     });
-
     $('#btnClear').click(function() {
         $('#filterInput').val('');
         loadLogs(false);
