@@ -6,12 +6,12 @@ PKG_VERSION="0.1"
 STAGE_DIR="/tmp/pkg-stage-${PKG_NAME}"
 OUT_DIR="/tmp"
 
-echo "1. Подготовка временной директории сборки..."
+echo "Prepairing temp directory..."
 rm -rf "$STAGE_DIR"
 mkdir -p "${STAGE_DIR}/usr/local"
 cp -R src/* "${STAGE_DIR}/usr/local/"
 
-echo "2. Генерация манифеста пакета (+MANIFEST)..."
+echo "Manifest generation..."
 cat << 'EOF' > "${STAGE_DIR}/+MANIFEST"
 {
   "name": "os-zapret-logviewer",
@@ -31,13 +31,13 @@ cat << 'EOF' > "${STAGE_DIR}/+MANIFEST"
 }
 EOF
 
-echo "3. Генерация списка файлов (plist)..."
+echo "Generation files list..."
 find "${STAGE_DIR}/usr/local" -type f | sed "s|^${STAGE_DIR}||" > "${STAGE_DIR}/plist"
 
-echo "4. Сборка пакета .pkg..."
+echo "Building package..."
 pkg create -r "$STAGE_DIR" -m "$STAGE_DIR" -p "${STAGE_DIR}/plist" -o "$OUT_DIR"
 
-echo "5. Очистка временных файлов..."
+echo "Clear temp files..."
 rm -rf "$STAGE_DIR"
 
-echo "Готово! Пакет собран: ${PKG_NAME}-${PKG_VERSION}.pkg"
+echo "Done! Package builded: ${PKG_NAME}-${PKG_VERSION}.pkg"
